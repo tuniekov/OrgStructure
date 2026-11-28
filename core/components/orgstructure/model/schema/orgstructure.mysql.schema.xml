@@ -46,6 +46,9 @@
        <field key="name" dbtype="varchar" precision="191" phptype="string" null="false" default=""/>
        <field key="active" dbtype="tinyint" precision="1" phptype="boolean" null="true" default="0"/>
        <field key="default" dbtype="tinyint" precision="1" phptype="boolean" null="true" default="0"/>
+       <!-- командированный в этот филиал (osAbsence type 4) на срок командировки — права на все наряды и склады филиала
+            (проверяют сами пакеты через OrgStructure::tripAccessFilials: gtsCraft — наряды, SkladMake2 — склады) -->
+       <field key="trip_access" dbtype="tinyint" precision="1" phptype="boolean" null="false" default="0"/>
 
        <index alias="active" name="active" primary="false" unique="false" type="BTREE">
               <column key="active" length="" collation="A" null="false"/>

@@ -181,6 +181,28 @@ class OrgStructure
         return $this->success($msg, ['created' => $created, 'skipped' => count($skipped)]);
     }
 
+    /**
+     * Филиалы, где пользователь сейчас в командировке и у филиала стоит «Командированным — права на все наряды и
+     * склады филиала» (osFilial.trip_access). Командировка — osAbsence type 4, filial_id, дата в [date_from, date_to].
+     * Зовут пакеты, которые проверяют права по филиалу (gtsCraft — наряды, SkladMake2 — склады): is_callable, без
+     * жёсткой зависимости. Сотрудник — osEmployee.user_id = $userId.
+     * @param int|null $userId пользователь MODX (по умолчанию — текущий)
+     * @param string|null $date дата (по умолчанию — сегодня)
+     * @return int[] id филиалов
+     */
+    public function tripAccessFilials($userId = null, $date = null)
+    {
+        $userId = (int)($userId ?: ($this->modx->user ? $this->modx->user->get('id') : 0));
+        if (!$userId) return [];
+        $date = $date ? date('Y-m-d', strtotime($date)) : date('Y-m-d');
+        $a =$this->modx->getTableName('osAbsence'); $e = $this->modx->getTableName('osEmployee'); $f = $this->modx->getTableName('osFilial');
+        $sql = "SELECT DISTINCT a.filial_id FROM $a a JOIN $e e ON e.id = a.employee_id JOIN $f f ON f.id = a.filial_id
+                WHERE e.user_id = $userId AND a.type = 4 AND f.trip_access = 1
+                  AND a.date_from <= " . $this->modx->quote($date) . " AND a.date_to >= " . $this->modx->quote($date);
+        $r = $this->modx->query($sql);
+        return $r ? array_map('intval', $r->fetchAll(PDO::FETCH_COLUMN)) : [];
+    }
+
     public function regTriggers()
     {
         return [
