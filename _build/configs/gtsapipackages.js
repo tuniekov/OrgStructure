@@ -35,7 +35,7 @@ export default {
                 table:'osTree', //Название таблицы
                 //class:'osTree', //Класс MODX таблицы базы данных. Если совпадает с table писать не обязательно.
                 autocomplete_field:'', //Если задано то при определении полей таблицы автоматически узнает поле autocomplect
-                version:29, // при изменении в файле надо обновлять версию, чтобы изменения применились при установке.
+                version:30, // при изменении в файле надо обновлять версию, чтобы изменения применились при установке.
                 type: 3, //тип таблицы: 1 - таблица PVTables, 2 - таблица JSON, дерево UniTree
                 authenticated:true, //доступ к таблице только аутентифицированным пользователям
                 groups:HR_G, //Можно определить группы пользователей которые будут иметь доступ к таблицам.
@@ -182,6 +182,12 @@ export default {
                                             //'tree_id' подставляется id записе в дереве (В таблице osTree).
                                             //'current_id' id в связанной таблице. То есть это target_id из таблицы дерева
                                         }
+                                    },
+                                    // справочник ролей отделов (osRole): завести роль, потом поставить её отделу во вкладке «Роли»
+                                    roles:{
+                                        type:'table',
+                                        title:'Роли отделов',
+                                        table:'osRole',
                                     }
                                 }
                             },
@@ -501,7 +507,7 @@ export default {
             osRole:{
                 table:'osRole',
                 autocomplete_field:'role_id',
-                version:1,
+                version:2,
                 type: 1,
                 authenticated:true,
                 groups:'',
@@ -515,8 +521,8 @@ export default {
                     },
                     actions:{
                         read:{ groups:HR_G },
-                        create:{ groups:'Administrator' },
-                        update:{ groups:'Administrator' },
+                        create:{ groups:HR_G },
+                        update:{ groups:HR_G },
                         delete:{ groups:'Administrator' }
                     },
                     fields:{
