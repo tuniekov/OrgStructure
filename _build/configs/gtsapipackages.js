@@ -35,7 +35,7 @@ export default {
                 table:'osTree', //Название таблицы
                 //class:'osTree', //Класс MODX таблицы базы данных. Если совпадает с table писать не обязательно.
                 autocomplete_field:'', //Если задано то при определении полей таблицы автоматически узнает поле autocomplect
-                version:28, // при изменении в файле надо обновлять версию, чтобы изменения применились при установке.
+                version:29, // при изменении в файле надо обновлять версию, чтобы изменения применились при установке.
                 type: 3, //тип таблицы: 1 - таблица PVTables, 2 - таблица JSON, дерево UniTree
                 authenticated:true, //доступ к таблице только аутентифицированным пользователям
                 groups:HR_G, //Можно определить группы пользователей которые будут иметь доступ к таблицам.
@@ -225,6 +225,15 @@ export default {
                                         table:'osAccess',
                                         where:{
                                             tree_id: 'tree_id'
+                                        }
+                                    },
+                                    // роли отдела (osRole): по ним компоненты выбирают людей, напр. «ИТР»
+                                    roles:{
+                                        type:'table',
+                                        title:'Роли',
+                                        table:'osDepartmentRole',
+                                        where:{
+                                            department_id: 'current_id'
                                         }
                                     }
                                 }
@@ -485,6 +494,59 @@ export default {
                             label:'Синхронизировать в Цех',
                             type:'boolean',
                         },
+                    }
+                }
+            },
+            // Справочник ролей отделов. Роли заводят пакеты, которым они нужны (gtsCraft — «ИТР», код itr)
+            osRole:{
+                table:'osRole',
+                autocomplete_field:'role_id',
+                version:1,
+                type: 1,
+                authenticated:true,
+                groups:'',
+                permitions:'',
+                active:true,
+                properties: {
+                    autocomplete:{
+                        tpl:'{$name}',
+                        where:{ "name:LIKE":"%query%", "active":1 },
+                        limit:0,
+                    },
+                    actions:{
+                        read:{ groups:HR_G },
+                        create:{ groups:'Administrator' },
+                        update:{ groups:'Administrator' },
+                        delete:{ groups:'Administrator' }
+                    },
+                    fields:{
+                        id:{ type:'view' },
+                        name:{ label:'Роль', type:'text' },
+                        code:{ label:'Код (для компонентов)', type:'text' },
+                        active:{ label:'Включено', type:'boolean' },
+                    }
+                }
+            },
+            // Роли отдела — вкладка «Роли» отдела в «Структуре организации»
+            osDepartmentRole:{
+                table:'osDepartmentRole',
+                version:1,
+                type: 1,
+                authenticated:true,
+                groups:'',
+                permitions:'',
+                active:true,
+                properties: {
+                    actions:{
+                        read:{ groups:HR_G },
+                        create:{ groups:'Administrator,hr,Отдел кадров' },
+                        update:{ groups:'Administrator,hr,Отдел кадров' },
+                        delete:{ groups:'Administrator,hr,Отдел кадров' }
+                    },
+                    fields:{
+                        id:{ type:'view' },
+                        department_id:{ label:'Отдел', type:'autocomplete', table:'osDepartment', readonly:1 },
+                        role_id:{ label:'Роль', type:'autocomplete', table:'osRole' },
                     }
                 }
             },

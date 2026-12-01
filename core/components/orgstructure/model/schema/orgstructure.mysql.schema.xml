@@ -210,4 +210,27 @@
             <column key="date_to" length="" collation="A" null="false"/>
         </index>
     </object>
+    <!-- Роли отделов: что отдел делает для других компонентов («ИТР» — из него выбирают «Сделал модель»).
+         Роль ищут по коду (code), название — для людей. Роли заводят пакеты, которым они нужны. -->
+    <object class="osRole" table="orgstructure_roles" extends="xPDOSimpleObject">
+        <field key="name" dbtype="varchar" precision="191" phptype="string" null="false" default=""/>
+        <field key="code" dbtype="varchar" precision="64" phptype="string" null="false" default=""/>
+        <field key="active" dbtype="tinyint" precision="1" phptype="boolean" null="false" default="1"/>
+
+        <index alias="code" name="code" primary="false" unique="false" type="BTREE">
+            <column key="code" length="" collation="A" null="false"/>
+        </index>
+    </object>
+    <!-- Роль у отдела; действует и на дочерние отделы (сотрудники по osTree.parents_ids) -->
+    <object class="osDepartmentRole" table="orgstructure_department_roles" extends="xPDOSimpleObject">
+        <field key="department_id" dbtype="int" precision="10" attributes="unsigned" phptype="integer" null="false" default="0"/>
+        <field key="role_id" dbtype="int" precision="10" attributes="unsigned" phptype="integer" null="false" default="0"/>
+
+        <index alias="department_id" name="department_id" primary="false" unique="false" type="BTREE">
+            <column key="department_id" length="" collation="A" null="false"/>
+        </index>
+        <index alias="role_id" name="role_id" primary="false" unique="false" type="BTREE">
+            <column key="role_id" length="" collation="A" null="false"/>
+        </index>
+    </object>
 </model>
